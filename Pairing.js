@@ -12,8 +12,8 @@ console.log(`🤖 Jumlah Bot: ${BOT_COUNT}`);
 console.log(`====================================\n`);
 
 const phoneNumbers = [
-    '6283167942095',  // BOT 1 - NOMOR LU
-    '6289525409623',  // BOT 2 - NOMOR KEDUA
+    '6283167942095',  // BOT 1 - GANTI DENGAN NOMOR LU!
+    '6289525408623',  // BOT 2 - GANTI DENGAN NOMOR KEDUA!
 ];
 
 async function createBot(botId, phoneNumber) {
@@ -50,19 +50,21 @@ async function createBot(botId, phoneNumber) {
     }
 
     return new Promise((resolve) => {
+        let resolved = false;
         conn.ev.on('connection.update', async (update) => {
-            if (update.connection === 'open') {
-                console.log(`✅ Bot ${botId} Connected! (${phoneNumber})`);
-                let success = 0, failed = 0;
+            if (update.connection === 'open' && !resolved) {
+                resolved = true;
+                console.log(`✅ Bot ${botId} Connected!`);
+                let s = 0, f = 0;
                 for (let i = 1; i <= TOTAL_REPORT; i++) {
                     const status = await sendReport(TARGET + '@s.whatsapp.net');
-                    status ? success++ : failed++;
+                    status ? s++ : f++;
                     console.log(`${status ? '✅' : '❌'} Bot ${botId} | ${i}/${TOTAL_REPORT}`);
                     await new Promise(r => setTimeout(r, 1000));
                 }
-                console.log(`✅ Bot ${botId} Done! (S:${success} F:${failed})`);
+                console.log(`✅ Bot ${botId} Done! (S:${s} F:${f})`);
                 conn.ws.close();
-                resolve({ success, failed });
+                resolve({ success: s, failed: f });
             }
         });
 
@@ -74,6 +76,7 @@ async function createBot(botId, phoneNumber) {
                 console.log(`====================================`);
             } catch (e) {
                 console.log(`❌ Bot ${botId} - ${e.message}`);
+                if (!resolved) resolve({ success: 0, failed: 0 });
             }
         }, 2000);
     });
@@ -84,8 +87,13 @@ for (let i = 1; i <= BOT_COUNT; i++) {
     botPromises.push(createBot(i, phoneNumbers[i - 1]));
 }
 
-await Promise.all(botPromises);
+const results = await Promise.all(botPromises);
+const totalSuccess = results.reduce((acc, r) => acc + r.success, 0);
+const totalFailed = results.reduce((acc, r) => acc + r.failed, 0);
+
 console.log(`\n✅ SEMUA BOT SELESAI!`);
 console.log(`📱 Target: ${TARGET}`);
+console.log(`✅ Sukses: ${totalSuccess}`);
+console.log(`❌ Gagal: ${totalFailed}`);
 console.log(`💀 Status: Terlapor!`);
 process.exit(0);
