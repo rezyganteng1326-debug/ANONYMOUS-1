@@ -12,8 +12,8 @@ console.log(`🤖 Jumlah Bot: ${BOT_COUNT}`);
 console.log(`====================================\n`);
 
 const phoneNumbers = [
-    '6283167942095',  // BOT 1 - GANTI DENGAN NOMOR LU!
-    '6289525408623',  // BOT 2 - GANTI DENGAN NOMOR KEDUA!
+    '6283167942095',  // BOT 1 - NOMOR LU
+    '6289525409623',  // BOT 2 - NOMOR KEDUA
 ];
 
 async function createBot(botId, phoneNumber) {
@@ -52,7 +52,7 @@ async function createBot(botId, phoneNumber) {
     return new Promise((resolve) => {
         conn.ev.on('connection.update', async (update) => {
             if (update.connection === 'open') {
-                console.log(`✅ Bot ${botId} Connected!`);
+                console.log(`✅ Bot ${botId} Connected! (${phoneNumber})`);
                 let success = 0, failed = 0;
                 for (let i = 1; i <= TOTAL_REPORT; i++) {
                     const status = await sendReport(TARGET + '@s.whatsapp.net');
